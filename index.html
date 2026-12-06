@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모먼트 영상 편집기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101019;color:#edecf5;font:15px system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #39364b;border-radius:9px;background:#222031;padding:9px}button{cursor:pointer}button:hover{border-color:#be9aff}button:disabled{opacity:.5;cursor:default}.primary{background:#b998ff;color:#1b1032;font-weight:800;border-color:transparent}.ghost{background:transparent}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid #302d40}.brand{font-weight:850;font-size:20px}.brand b{color:#c5a6ff;margin-right:8px}.actions,.row,.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}main{max-width:1560px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:300px minmax(280px,1fr) 270px;gap:12px}.panel{background:#191823;border:1px solid #302d40;border-radius:14px;padding:15px;min-width:0}h2,h3,p{margin:0 0 10px}h2{font-size:17px}h3{font-size:15px}small,.muted{color:#b4afc4}small{display:block;margin:7px 0;line-height:1.55}textarea{width:100%;resize:vertical;min-height:68px}.chips{margin:8px 0}.chips button{font-size:13px;padding:6px 8px}.full{width:100%}.rule{border-top:1px solid #343145;margin:15px 0}.preview{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:490px;background:#15141f}.stage{display:grid;place-items:center;min-height:250px;background:radial-gradient(ellipse at center,#292239,#110f18 72%);border-radius:10px;overflow:hidden}.stage canvas{display:block;max-width:100%;max-height:385px;object-fit:contain;box-shadow:0 12px 35px #0009;cursor:pointer}.transport{display:flex;align-items:center;gap:10px}.transport input{flex:1;min-width:30px;padding:0}.clock{white-space:nowrap;font-variant-numeric:tabular-nums}.media{display:grid;grid-template-columns:1fr 1fr;gap:6px}.media button{padding:7px}.files{margin-top:8px}.timeline{margin-top:12px}.timelineHead{justify-content:space-between}.trackWrap{overflow-x:auto;padding-bottom:6px}.trackInner{min-width:570px}.timelineRow{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px;margin-top:6px}.rail{position:relative;min-height:42px;background:#11101a;border-radius:6px;isolation:isolate}.rail.ruler{min-height:25px}.marker{position:absolute;font-size:11px;color:#b4afc4;pointer-events:none;white-space:nowrap;top:4px}.clip{position:absolute;top:2px;height:38px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px;text-align:left;border-radius:5px;touch-action:none;cursor:grab;min-width:5px}.cut{background:#413268;border-color:#745ca9}.cue{background:#493451;border-color:#8c5b93}.selected{outline:2px solid #e1caff;outline-offset:-2px;z-index:2}.handle{position:absolute;inset:0 0 0 auto;width:9px;cursor:ew-resize;background:#ffffff25}.needle{position:absolute;inset:0 auto 0 0;border-left:1px solid #f5c9ff;z-index:4;pointer-events:none}.fields{display:grid;gap:10px}.fields label{display:grid;gap:4px;font-size:14px}.fields input,.fields select{width:100%;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#status{min-height:1.5em;color:#dac5ff;margin:10px 0 0}input[type=range]{accent-color:#b998ff}input[type=color]{height:42px;padding:4px}.danger{color:#ffb9c7}.projectName{font-size:13px;color:#b4afc4}@media(max-width:1050px){.grid{grid-template-columns:245px minmax(240px,1fr) 220px}}@media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.preview{grid-row:2;grid-column:1/-1;min-height:420px}}@media(max-width:510px){.grid{grid-template-columns:1fr}.preview{grid-column:auto}.stage canvas{max-height:310px}main{padding:9px}header{padding:12px}}
+</style>
+<header><div class="brand"><b>◈</b> 모먼트 <span class="projectName">영상 편집기</span></div><div class="actions"><button id="undo" class="ghost">되돌리기</button><button id="open">프로젝트 열기</button><button id="save">프로젝트 저장</button><button id="export" class="primary">영상 저장</button></div></header>
+<main><div class="grid">
+<section class="panel"><h2>문장으로 초안 만들기</h2><textarea id="prompt" aria-label="편집 요청" placeholder="예) 세로 영상으로, 초반은 천천히, 후반은 화려하게. 가사는 금색으로."></textarea>
+<div class="chips"><button data-prompt="세로로, 초반은 천천히 후반은 웅장하게. 가사는 금색으로.">웅장한 릴스</button><button data-prompt="가로로, 잔잔하게 페이드. 가사는 흰색으로.">잔잔한 가로 영상</button><button data-prompt="세로로, 빠르게 전환하고 마지막 사진은 5초. 가사는 분홍색으로.">빠른 컷 편집</button></div><button class="primary full" id="draft">✦ 초안 만들기</button>
+<small>방향·분위기·컷 속도·대표 자막 색·마지막 컷 길이를 문장으로 지정할 수 있어요.</small>
+<div class="rule"></div><h2>사진 · 음악 · 가사</h2><div class="media"><button id="photosButton">＋ 사진 추가</button><button id="audioButton">＋ 음악 추가</button></div><div class="files muted" id="files"></div><small>가사를 한 줄씩 붙여넣으세요. SRT는 시간이 함께 적용돼요.</small>
+<textarea id="lyrics" aria-label="가사 입력" placeholder="한 줄에 가사 한 문장"></textarea><div class="row"><button id="srtOpen">SRT 열기</button><button id="srtSave">SRT 저장</button></div></section>
+<section class="panel preview"><div class="stage"><canvas width="540" height="960" id="canvas" aria-label="영상 미리보기"></canvas></div><div class="transport"><button id="play" aria-label="재생">▶</button><input id="seek" type="range" min="0" step=".01" aria-label="재생 위치"><span class="clock" id="clock"></span></div></section>
+<section class="panel"><div class="row timelineHead"><h2>편집</h2><select id="ratio" aria-label="영상 비율"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="rule"></div><div id="inspector" class="fields"></div></section>
+</div><section class="panel timeline"><div class="row timelineHead"><h2>타임라인</h2><div class="row"><button id="addCue">＋ 자막</button><label>확대 <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div><small>블록을 클릭해 수정하세요. 자막 본체를 끌면 위치가 바뀌고, 오른쪽 끝을 끌면 표시 길이가 바뀌어요.</small>
+<div class="trackWrap"><div class="trackInner" id="trackInner"><div class="timelineRow"><span>시간</span><div id="ruler" class="rail ruler"></div></div><div class="timelineRow"><span>사진</span><div id="cuts" class="rail"></div></div><div class="timelineRow"><span>가사</span><div id="cues" class="rail"></div></div></div></div><p id="status" role="status"></p></section></main>
+<input type="file" id="photosIn" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+<input type="file" id="audioIn" accept="audio/*,.mp3" hidden><input type="file" id="projectIn" accept=".json,application/json" hidden><input type="file" id="srtIn" accept=".srt" hidden><input type="file" id="replaceIn" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+<script>
+const byId = id => document.getElementById(id);
+const canvas = byId('canvas');
+const ctx = canvas.getContext('2d');
+const audio = new Audio();
+const imageCache = new Map();
+const fonts = {sans:'system-ui, sans-serif', serif:'"Batang", "Noto Serif KR", serif', mono:'monospace'};
+const effects = {zoom:'천천히 확대', fade:'페이드 인', still:'고정', flash:'플래시'};
+const themes = [['#1b1037','#b774d3','#ffc997'],['#121d3c','#376999','#a7d6ef'],['#271442','#b45387','#ffd6a7'],['#151229','#693fa7','#f6a55f']];
+const demoLines = ['무대 위에 하나의 빛','숨을 고르는 시간','우리의 이야기가 시작된다','가장 빛나는 장면'];
+const sample = () => ({
+  ratio:'9:16', audio:null, audioDuration:0,
+  photos:themes.map((_,index)=>({name:'샘플 컷 '+(index+1),theme:index})),
+  cuts:themes.map((_,index)=>({photo:index,length:5,effect:'zoom'})),
+  cues:demoLines.map((text,index)=>({text,start:index*5,length:4.5,color:'#fff5df',size:44,font:'serif',position:78}))
+});
+let project = sample();
+let selection = {type:'cuts',index:0};
+let time = 0, playing = false, frame = 0, clockStart = 0, recording = false;
+let undoStack = [];
+const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+const round = n => Math.round(n*100)/100;
+const cutsEnd = () => project.cuts.reduce((sum,cut)=>sum+cut.length,0);
+const duration = () => Math.max(1,project.audioDuration,cutsEnd(),...project.cues.map(c=>c.start+c.length));
+const selected = () => project[selection.type]?.[selection.index];
+const notify = text => byId('status').textContent = text;
+const stamp = () => {undoStack.push(structuredClone(project));if(undoStack.length>30)undoStack.shift();byId('undo').disabled=false;};
+const readData = file => new Promise((resolve,reject)=>{
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+function imageFor(src){
+  if(!imageCache.has(src)){
+    const image = new Image();
+    image.onload = draw;
+    image.src = src;
+    imageCache.set(src,image);
+  }
+  return imageCache.get(src);
+}
+function cutAt(at){
+  let start = 0;
+  for(const cut of project.cuts){
+    if(at<start+cut.length) return {cut,start};
+    start+=cut.length;
+  }
+  const cut = project.cuts.at(-1);
+  return {cut,start:start-(cut?.length??0)};
+}
+function backdrop(theme,w,h){
+  const [dark,mid,light] = themes[theme % themes.length] ?? themes[0];
+  const glow = ctx.createRadialGradient(w*.55,h*.43,0,w*.55,h*.43,h*.67);
+  glow.addColorStop(0,light);glow.addColorStop(.22,mid);glow.addColorStop(.68,dark);glow.addColorStop(1,'#0b0814');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#fff4d8';
+  for(let i=0;i<36;i++){
+    const x=((i*137+theme*47)%401)/401*w, y=((i*83+29)%283)/283*h;
+    ctx.globalAlpha=.15+(i%6)*.09;ctx.beginPath();ctx.arc(x,y,1+(i%4)*.55,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+function linesFor(text,width){
+  const lines=[];
+  for(const paragraph of text.split('\n')){
+    let line='';
+    for(const char of paragraph){
+      if(line && ctx.measureText(line+char).width>width){lines.push(line.trim());line='';}
+      line+=char;
+    }
+    lines.push(line.trim());
+  }
+  return lines;
+}
+function draw(){
+  const w=canvas.width,h=canvas.height;
+  const {cut,start}=cutAt(time);
+  const photo=project.photos[cut?.photo];
+  const elapsed=Math.max(0,time-start);
+  ctx.fillStyle='#120e1c';ctx.fillRect(0,0,w,h);
+  if(photo?.src){
+    const image=imageFor(photo.src);
+    if(image.complete && image.naturalWidth){
+      const zoom=cut.effect==='zoom'?1+Math.min(1,elapsed/cut.length)*.12:1;
+      const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*zoom;
+      const iw=image.naturalWidth*scale, ih=image.naturalHeight*scale;
+      ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);
+    }
+  }else if(photo) backdrop(photo.theme,w,h);
+  if(cut?.effect==='fade' || cut?.effect==='flash'){
+    const flash=cut.effect==='flash';
+    const opacity=Math.max(0,1-elapsed/(flash?.23:.65))*(flash?.58:.95);
+    ctx.fillStyle=flash?'rgba(255,246,230,'+opacity+')':'rgba(0,0,0,'+opacity+')';ctx.fillRect(0,0,w,h);
+  }
+  const cue=project.cues.filter(item=>time>=item.start&&time<item.start+item.length).at(-1);
+  if(cue){
+    const size=cue.size*w/540;
+    ctx.save();ctx.font='700 '+size+'px '+fonts[cue.font];ctx.textAlign='center';ctx.textBaseline='middle';
+    const lines=linesFor(cue.text,w*.88);
+    ctx.shadowColor='#000';ctx.shadowBlur=size*.35;ctx.lineWidth=Math.max(2,size*.075);ctx.lineJoin='round';ctx.strokeStyle='#18101e';ctx.fillStyle=cue.color;
+    lines.forEach((line,i)=>{
+      const y=h*cue.position/100+(i-(lines.length-1)/2)*size*1.17;
+      ctx.strokeText(line,w/2,y);ctx.fillText(line,w/2,y);
+    });ctx.restore();
+  }
+}
+function formatTime(seconds){
+  return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+}
+function cursor(){
+  byId('seek').max=duration();byId('seek').value=time;
+  byId('clock').textContent=formatTime(time)+' / '+formatTime(duration());
+  document.querySelectorAll('.needle').forEach(mark=>mark.style.left=(time/duration()*100)+'%');
+  draw();
+}
+function seekTo(value){
+  time=clamp(value,0,duration());
+  if(project.audio && Number.isFinite(audio.duration))audio.currentTime=Math.min(time,audio.duration);
+  clockStart=performance.now()-time*1000;
+  cursor();
+}
+function stop(){
+  playing=false;audio.pause();cancelAnimationFrame(frame);byId('play').textContent='▶';byId('play').setAttribute('aria-label','재생');
+}
+function step(now){
+  time=project.audio && !audio.ended ? audio.currentTime : (now-clockStart)/1000;
+  if(time>=duration()-.005){time=duration();cursor();stop();return;}
+  cursor();frame=requestAnimationFrame(step);
+}
+async function play(){
+  if(time>=duration()-.005)seekTo(0);
+  clockStart=performance.now()-time*1000;
+  if(project.audio && time<project.audioDuration){
+    try{await audio.play();}catch{notify('음악을 재생할 수 없어요. 파일을 다시 열어 주세요.');return;}
+    clockStart=performance.now()-audio.currentTime*1000;
+  }
+  playing=true;byId('play').textContent='Ⅱ';byId('play').setAttribute('aria-label','일시정지');frame=requestAnimationFrame(step);
+}
+function choice(text,value){
+  const option=document.createElement('option');option.textContent=text;option.value=value;return option;
+}
+function field(label,input){
+  const item=document.createElement('label');item.append(document.createTextNode(label),input);return item;
+}
+function button(text,action){
+  const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.onclick=action;return btn;
+}
+function inputFor(label,type,value,change,min,max,step){
+  const input=document.createElement(type==='textarea'?'textarea':'input');
+  if(type!=='textarea')input.type=type;
+  input.value=value;if(min!==undefined){input.min=min;input.max=max;input.step=step;}
+  input.onchange=()=>{if(input.reportValidity())change(type==='number'?Number(input.value):input.value);};
+  return field(label,input);
+}
+function selectFor(label,options,value,change){
+  const select=document.createElement('select');
+  Object.entries(options).forEach(([key,text])=>select.append(choice(text,key)));
+  select.value=value;select.onchange=()=>change(select.value);
+  return field(label,select);
+}
+function edit(change){
+  stop();stamp();change();update();
+}
+function setItem(key,value){
+  edit(()=>{selected()[key]=value;});
+}
+function selectItem(type,index,jump=true){
+  selection={type,index};
+  if(jump){
+    stop();
+    const start=type==='cuts'?project.cuts.slice(0,index).reduce((sum,c)=>sum+c.length,0):selected()?.start;
+    if(start!==undefined)seekTo(start+.001);
+  }
+  renderTimeline();renderInspector();
+}
+function moveCut(delta){
+  const index=selection.index,next=index+delta;
+  if(next<0||next>=project.cuts.length)return;
+  edit(()=>{[project.cuts[index],project.cuts[next]]=[project.cuts[next],project.cuts[index]];selection.index=next;});
+  selectItem('cuts',next);
+}
+function renderInspector(){
+  const box=byId('inspector');
+  const item=selected();
+  box.replaceChildren();
+  if(!item){box.append('타임라인에서 사진이나 가사를 선택하세요.');return;}
+  const heading=document.createElement('h3');
+  const isCut=selection.type==='cuts';
+  heading.textContent=(isCut?'사진 컷 ':'가사 ')+(selection.index+1);box.append(heading);
+  if(isCut){
+    box.append(selectFor('사용할 사진',Object.fromEntries(project.photos.map((p,i)=>[i,p.name])),String(item.photo),v=>setItem('photo',Number(v))),
+      button('사진 파일로 교체',()=>byId('replaceIn').click()),
+      inputFor('컷 길이(초)','number',round(item.length),v=>setItem('length',clamp(v,.1,3600)),.1,3600,.01),
+      selectFor('효과',effects,item.effect,v=>setItem('effect',v)));
+    const row=document.createElement('div');row.className='row';row.append(button('앞으로',()=>moveCut(-1)),button('뒤로',()=>moveCut(1)));box.append(row);
+  }else{
+    box.append(inputFor('문구','textarea',item.text,v=>setItem('text',v)),
+      inputFor('등장 시간(초)','number',round(item.start),v=>{setItem('start',v);seekTo(v+.001);},0,3600,.01),
+      inputFor('표시 길이(초)','number',round(item.length),v=>setItem('length',clamp(v,.1,3600)),.1,3600,.01),
+      selectFor('글꼴',{sans:'고딕',serif:'명조',mono:'고정폭'},item.font,v=>setItem('font',v)),
+      inputFor('글자 색','color',item.color,v=>setItem('color',v)),
+      inputFor('글자 크기','number',item.size,v=>setItem('size',clamp(v,12,120)),12,120,1),
+      inputFor('세로 위치 (%)','number',item.position,v=>setItem('position',clamp(v,10,90)),10,90,1));
+  }
+  const remove=button(isCut?'컷 삭제':'가사 삭제',()=>edit(()=>{
+    const list=project[selection.type];list.splice(selection.index,1);selection.index=Math.min(selection.index,list.length-1);
+  }));
+  remove.className='danger';box.append(remove);
+}
+function drawClip(rail,type,index,start,length,total){
+  const item=project[type][index];
+  const clip=button(type==='cuts'?(project.photos[item.photo]?.name??'사진'):item.text,()=>selectItem(type,index));
+  clip.className='clip '+(type==='cuts'?'cut':'cue')+(selection.type===type&&selection.index===index?' selected':'');
+  clip.title=clip.textContent;
+  clip.style.left=(start/total*100)+'%';clip.style.width=(length/total*100)+'%';
+  rail.append(clip);
+  if(type==='cues'){
+    const handle=document.createElement('span');handle.className='handle';clip.append(handle);
+    clip.onpointerdown=event=>{
+      if(event.button!==0)return;
+      const resize=event.target===handle, original=event.clientX, width=rail.clientWidth;
+      let moved=false;
+      clip.setPointerCapture(event.pointerId);
+      clip.onpointermove=move=>{
+        const dx=move.clientX-original;
+        if(Math.abs(dx)<3&&!moved)return;
+        moved=true;
+        if(resize)clip.style.width=(clamp(length+dx/width*total,.1,total-start)/total*100)+'%';
+        else clip.style.left=(clamp(start+dx/width*total,0,total-length)/total*100)+'%';
+      };
+      clip.onpointerup=up=>{
+        clip.onpointermove=null;
+        if(!moved)return;
+        const delta=(up.clientX-original)/width*total;
+        edit(()=>{
+          if(resize)item.length=round(clamp(length+delta,.1,total-start));
+          else item.start=round(clamp(start+delta,0,total-length));
+          selection={type,index};
+        });
+        seekTo(item.start+.001);
+      };
+      clip.onpointercancel=()=>renderTimeline();
+    };
+  }
+}
+function renderTimeline(){
+  const total=duration();
+  byId('trackInner').style.width=(Number(byId('zoom').value)*100)+'%';
+  const ruler=byId('ruler'),cuts=byId('cuts'),cues=byId('cues');
+  [ruler,cuts,cues].forEach(rail=>rail.replaceChildren());
+  for(let i=0;i<8;i++){
+    const mark=document.createElement('span');mark.className='marker';mark.style.left=(i/8*100)+'%';mark.textContent=formatTime(total*i/8);ruler.append(mark);
+  }
+  let start=0;
+  project.cuts.forEach((cut,i)=>{drawClip(cuts,'cuts',i,start,cut.length,total);start+=cut.length;});
+  project.cues.forEach((cue,i)=>drawClip(cues,'cues',i,cue.start,cue.length,total));
+  [ruler,cuts,cues].forEach(rail=>{
+    const mark=document.createElement('span');mark.className='needle';rail.append(mark);
+    rail.onclick=event=>{
+      if(event.target!==rail)return;
+      const bounds=rail.getBoundingClientRect();
+      seekTo((event.clientX-bounds.left)/bounds.width*duration());
+    };
+  });
+  cursor();
+}
+function update(){
+  byId('ratio').value=project.ratio;
+  const [w,h]=project.ratio==='16:9'?[960,540]:project.ratio==='1:1'?[720,720]:[540,960];
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  byId('files').textContent=project.photos.filter(p=>p.src).length+'장 · '+(project.audio?.name??'음악 없음');
+  time=clamp(time,0,duration());renderTimeline();renderInspector();
+}
+function setAudio(){
+  if(project.audio)audio.src=project.audio.src;
+  else audio.removeAttribute('src');
+  audio.load();seekTo(0);
+}
+function cueStyle(text,start,length,style={}){
+  return {text,start:round(start),length:round(Math.max(.1,length)),color:style.color??'#fff5df',size:style.size??44,font:style.font??'serif',position:style.position??78};
+}
+function makeDraft(){
+  const prompt=byId('prompt').value.trim();
+  const slow=/잔잔|느리|천천히|감성/.test(prompt);
+  const dramatic=/화려|웅장|후반.*빠르|클라이맥스/.test(prompt);
+  const fast=/빠르|빠른|역동/.test(prompt);
+  const fade=/페이드|잔잔/.test(prompt);
+  const last=prompt.match(/마지막[^.\n]*?(\d+(?:\.\d+)?)\s*초/);
+  const colors=[[/금색|골드/,'#ffd98e'],[/흰색|하얀/,'#ffffff'],[/분홍|핑크/,'#ffb8e6'],[/보라/,'#d1b4ff'],[/빨간|빨강/,'#ff6464']];
+  const color=colors.find(([pattern])=>pattern.test(prompt))?.[1];
+  const lines=byId('lyrics').value.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const count=project.photos.length;
+  const total=project.audioDuration || Math.max(5,count*(fast?3:slow?6:5),lines.length*2.2);
+  const timed=Boolean(project.audioDuration);
+  const reserve=last&&count>1?clamp(Number(last[1]),.1,Math.max(.1,total-(count-1)*.1)):0;
+  const weights=project.photos.map((_,i)=>dramatic ? 1.65-i/Math.max(1,count-1)*1.05 : 1);
+  const sum=(reserve?weights.slice(0,-1):weights).reduce((a,b)=>a+b,0);
+  edit(()=>{
+    if(/16\s*[:대]\s*9|가로/.test(prompt))project.ratio='16:9';
+    if(/9\s*[:대]\s*16|세로|릴스/.test(prompt))project.ratio='9:16';
+    if(/1\s*[:대]\s*1|정사각/.test(prompt))project.ratio='1:1';
+    project.cuts=project.photos.map((_,i)=>({
+      photo:i,length:Math.max(.1,reserve&&i===count-1?reserve:count===1&&last&&!timed?Number(last[1]):(total-reserve)*weights[i]/sum),
+      effect:fade?'fade':dramatic&&i>0&&i>=count/2?'flash':fast?'still':'zoom'
+    }));
+    if(lines.length){
+      const gap=(project.audioDuration||cutsEnd()||total)/lines.length;
+      project.cues=lines.map((line,i)=>cueStyle(line,i*gap,gap*.94,{color}));
+    }else if(color){
+      project.cues.forEach(cue=>cue.color=color);
+    }
+    selection=project.cuts.length?{type:'cuts',index:0}:{type:'cues',index:0};
+  });
+  seekTo(0);
+  notify(lines.length?'초안을 만들었어요. 가사는 균등 배치했어요. 노래에 맞춰 타임라인에서 조절하세요.':'초안을 만들었어요. 사진과 자막을 타임라인에서 고칠 수 있어요.');
+}
+function download(blob,name){
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function bindFile(id,handler){
+  byId(id).onchange=async event=>{
+    const files=Array.from(event.target.files);event.target.value='';
+    if(!files.length||recording)return;
+    try{await handler(files);}catch(error){notify(error.message||'파일을 열 수 없어요.');}
+  };
+}
+async function loadPhoto(file){
+  const src=await readData(file);
+  const img=imageFor(src);
+  await img.decode();
+  return {name:file.name,src};
+}
+async function audioLength(src){
+  const probe=new Audio();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('음악 파일을 읽는 데 시간이 너무 오래 걸려요.')),12000);
+      probe.onloadedmetadata=()=>{
+        clearTimeout(timer);
+        if(Number.isFinite(probe.duration)&&probe.duration>0)resolve(probe.duration);
+        else reject(Error('음악 길이를 확인할 수 없어요.'));
+      };
+      probe.onerror=()=>{clearTimeout(timer);reject(Error('음악 파일을 읽지 못했어요. MP3 파일을 선택해 주세요.'));};
+      probe.src=src;
+    });
+  }finally{probe.removeAttribute('src');probe.load();}
+}
+bindFile('photosIn',async files=>{
+  const photos=await Promise.all(files.map(loadPhoto));
+  edit(()=>{
+    if(project.photos.length&&project.photos.every(p=>!p.src)){project.photos=[];project.cuts=[];}
+    for(const photo of photos){
+      project.cuts.push({photo:project.photos.length,length:4,effect:'zoom'});
+      project.photos.push(photo);
+    }
+    selection={type:'cuts',index:0};
+  });
+  seekTo(0);notify(photos.length+'장을 추가했어요. 초안 만들기를 눌러 전체 길이에 맞춰 배치할 수 있어요.');
+});
+bindFile('replaceIn',async ([file])=>{
+  const index=selection.index;
+  const photo=await loadPhoto(file);
+  if(!project.cuts[index])return;
+  edit(()=>{project.cuts[index].photo=project.photos.length;project.photos.push(photo);});
+});
+bindFile('audioIn',async ([file])=>{
+  const src=await readData(file);
+  const length=await audioLength(src);
+  edit(()=>{project.audio={name:file.name,src};project.audioDuration=length;});
+  setAudio();notify('음악을 추가했어요. 초안 만들기를 누르면 음악 길이에 맞춰 컷을 배치해요.');
+});
+const numberIn = (value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
+const validImage = src => typeof src==='string'&&/^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i.test(src);
+function validProject(p){
+  return p&&['9:16','16:9','1:1'].includes(p.ratio)&&numberIn(p.audioDuration,0,86400)&&
+    (p.audio===null||typeof p.audio?.name==='string'&&/^data:[^,]*;base64,/i.test(p.audio.src))&&
+    Array.isArray(p.photos)&&p.photos.every(m=>m&&typeof m.name==='string'&&(validImage(m.src)||!m.src&&Number.isInteger(m.theme)&&m.theme>=0&&m.theme<themes.length))&&
+    Array.isArray(p.cuts)&&p.cuts.every(c=>c&&Number.isInteger(c.photo)&&p.photos[c.photo]&&numberIn(c.length,.1,86400)&&Object.hasOwn(effects,c.effect))&&
+    Array.isArray(p.cues)&&p.cues.every(c=>c&&typeof c.text==='string'&&numberIn(c.start,0,86400)&&numberIn(c.length,.1,86400)&&/^#[\da-f]{6}$/i.test(c.color)&&numberIn(c.size,12,120)&&Object.hasOwn(fonts,c.font)&&numberIn(c.position,10,90));
+}
+bindFile('projectIn',async ([file])=>{
+  const data=JSON.parse(await file.text());
+  if(data.version!==1||!validProject(data.project))throw Error('모먼트에서 저장한 프로젝트 파일을 선택해 주세요.');
+  edit(()=>{
+    project=data.project;
+    selection={type:'cuts',index:0};
+    byId('prompt').value=typeof data.prompt==='string'?data.prompt:'';
+    byId('lyrics').value='';
+  });
+  setAudio();notify('프로젝트를 열었어요.');
+});
+function srtSeconds(value){
+  const [h,m,s]=value.replace(',','.').split(':').map(Number);
+  return h*3600+m*60+s;
+}
+bindFile('srtIn',async ([file])=>{
+  const source=(await file.text()).replace(/\r/g,'').trim();
+  const loaded=source.split(/\n\s*\n/).flatMap(group=>{
+    const match=group.match(/(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})[^\n]*\n([\s\S]+)/);
+    if(!match)return [];
+    const start=srtSeconds(match[1]),end=srtSeconds(match[2]);
+    return end>start?[cueStyle(match[3],start,end-start)]:[];
+  });
+  if(!loaded.length)throw Error('시간과 가사가 들어 있는 SRT 파일을 선택해 주세요.');
+  edit(()=>{project.cues=loaded;byId('lyrics').value='';selection={type:'cues',index:0};});
+  selectItem('cues',0);notify('가사 '+loaded.length+'줄을 불러왔어요.');
+});
+function srtTime(seconds){
+  const ms=Math.round(seconds*1000);
+  return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0');
+}
+byId('srtSave').onclick=()=>{
+  if(!project.cues.length){notify('저장할 자막이 없어요.');return;}
+  const srt=[...project.cues].sort((a,b)=>a.start-b.start).map((c,i)=>(i+1)+'\r\n'+srtTime(c.start)+' --> '+srtTime(c.start+c.length)+'\r\n'+c.text).join('\r\n\r\n');
+  download(new Blob([srt+'\r\n'],{type:'text/plain;charset=utf-8'}),'moment-lyrics.srt');
+};
+byId('save').onclick=()=>{
+  download(new Blob([JSON.stringify({version:1,prompt:byId('prompt').value,project})],{type:'application/json'}),'moment-project.json');
+  notify('사진과 음악을 포함해 저장했어요. 프로젝트 열기로 다시 편집할 수 있어요.');
+};
+byId('undo').onclick=()=>{
+  const last=undoStack.pop();
+  if(!last)return;
+  stop();
+  const changed=last.audio?.src!==project.audio?.src;
+  project=last;selection={type:'cuts',index:0};
+  if(changed)setAudio();
+  update();byId('undo').disabled=!undoStack.length;notify('이전 편집 상태로 돌아왔어요.');
+};
+for(const [buttonId,inputId] of [['photosButton','photosIn'],['audioButton','audioIn'],['open','projectIn'],['srtOpen','srtIn']]){
+  byId(buttonId).onclick=()=>byId(inputId).click();
+}
+document.querySelectorAll('[data-prompt]').forEach(el=>el.onclick=()=>{byId('prompt').value=el.dataset.prompt;byId('prompt').focus();});
+byId('draft').onclick=makeDraft;
+byId('addCue').onclick=()=>{
+  const start=time;
+  edit(()=>{project.cues.push(cueStyle('새 자막',start,2));selection={type:'cues',index:project.cues.length-1};});
+  byId('inspector').querySelector('textarea')?.focus();
+};
+byId('ratio').onchange=e=>edit(()=>project.ratio=e.target.value);
+byId('zoom').onchange=renderTimeline;
+byId('seek').oninput=e=>seekTo(Number(e.target.value));
+byId('play').onclick=()=>playing?stop():play();
+canvas.onclick=()=>{
+  const at=cutAt(time);
+  if(at.cut)selectItem('cuts',project.cuts.indexOf(at.cut),false);
+};
+function captureAudio(context){
+  const source=context.createMediaElementSource(audio);
+  const destination=context.createMediaStreamDestination();
+  source.connect(destination);
+  source.connect(context.destination);
+  return destination.stream.getAudioTracks()[0];
+}
+let audioContext, audioTrack;
+function showRecording(active){
+  recording=active;document.querySelector('main').inert=active;
+  for(const id of ['undo','open','save'])byId(id).disabled=active||(id==='undo'&&!undoStack.length);
+  byId('export').textContent=active?'녹화 중지':'영상 저장';
+}
+async function exportVideo(){
+  if(!window.MediaRecorder||!canvas.captureStream){notify('이 브라우저에서 영상 녹화를 지원하지 않아요. Chrome 또는 Edge에서 다시 시도해 주세요.');return;}
+  if(!project.cuts.length&&!project.cues.length){notify('사진이나 자막을 추가해 주세요.');return;}
+  stop();
+  const previousTime=time;
+  const total=duration();
+  let stream,recorder,exportFrame=0;
+  showRecording(true);
+  function cleanup(){
+    cancelAnimationFrame(exportFrame);
+    stream?.getVideoTracks().forEach(track=>track.stop());
+    audio.pause();showRecording(false);byId('export').onclick=exportVideo;seekTo(previousTime);
+  }
+  try{
+    if(project.audio){
+      if(!audioContext){audioContext=new AudioContext();audioTrack=captureAudio(audioContext);}
+      await audioContext.resume();
+    }
+    await Promise.all(project.photos.filter(p=>p.src).map(p=>imageFor(p.src).decode()));
+    seekTo(0);
+    stream=canvas.captureStream(30);
+    if(project.audio)stream.addTrack(audioTrack);
+    const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+    recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6500000}:{videoBitsPerSecond:6500000});
+    const chunks=[];
+    let cancelled=false;
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recorder.onerror=()=>{cancelled=true;cleanup();notify('영상 저장 중 오류가 발생했어요.');};
+    recorder.onstop=()=>{
+      cleanup();
+      if(cancelled)return;
+      const type=recorder.mimeType||chunks[0]?.type||'video/webm';
+      const extension=type.includes('mp4')?'mp4':'webm';
+      if(chunks.length){
+        download(new Blob(chunks,{type}),'moment-video.'+extension);notify(extension.toUpperCase()+' 영상 저장을 완료했어요.');
+      }else notify('영상이 비어 있어요. 다시 시도해 주세요.');
+    };
+    byId('export').onclick=()=>{cancelled=true;if(recorder.state!=='inactive')recorder.stop();notify('영상 저장을 중지했어요.');};
+    recorder.start(250);
+    if(project.audio)await audio.play();
+    const started=performance.now();
+    function exportStep(now){
+      time=project.audio&&!audio.ended?audio.currentTime:(now-started)/1000;
+      if(time>=total-.004){recorder.stop();return;}
+      cursor();
+      byId('export').textContent='녹화 중지 · '+formatTime(time)+' / '+formatTime(total);
+      exportFrame=requestAnimationFrame(exportStep);
+    }
+    notify('실시간으로 저장 중이에요. 이 탭을 열어두세요.');
+    exportFrame=requestAnimationFrame(exportStep);
+  }catch{
+    if(recorder?.state==='recording'){recorder.onstop=null;recorder.stop();}
+    cleanup();notify('영상 저장에 실패했어요. Chrome 또는 Edge에서 다시 시도해 주세요.');
+  }
+}
+byId('export').onclick=exportVideo;
+byId('undo').disabled=true;
+update();
+notify('샘플을 재생하거나 사진과 음악을 넣어 시작하세요.');
+</script>
+</html>
