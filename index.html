@@ -3,37 +3,47 @@
 <title>모먼트 영상 편집기</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101019;color:#edecf5;font:15px system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{border:1px solid #39364b;border-radius:9px;background:#222031;padding:9px}button{cursor:pointer}button:hover{border-color:#be9aff}button:disabled{opacity:.5;cursor:default}.primary{background:#b998ff;color:#1b1032;font-weight:800;border-color:transparent}.ghost{background:transparent}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid #302d40}.brand{font-weight:850;font-size:20px}.brand b{color:#c5a6ff;margin-right:8px}.actions,.row,.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}main{max-width:1560px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:300px minmax(280px,1fr) 270px;gap:12px}.panel{background:#191823;border:1px solid #302d40;border-radius:14px;padding:15px;min-width:0}h2,h3,p{margin:0 0 10px}h2{font-size:17px}h3{font-size:15px}small,.muted{color:#b4afc4}small{display:block;margin:7px 0;line-height:1.55}textarea{width:100%;resize:vertical;min-height:68px}.chips{margin:8px 0}.chips button{font-size:13px;padding:6px 8px}.full{width:100%}.rule{border-top:1px solid #343145;margin:15px 0}.preview{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:490px;background:#15141f}.stage{display:grid;place-items:center;min-height:250px;background:radial-gradient(ellipse at center,#292239,#110f18 72%);border-radius:10px;overflow:hidden}.stage canvas{display:block;max-width:100%;max-height:385px;object-fit:contain;box-shadow:0 12px 35px #0009;cursor:pointer}.transport{display:flex;align-items:center;gap:10px}.transport input{flex:1;min-width:30px;padding:0}.clock{white-space:nowrap;font-variant-numeric:tabular-nums}.media{display:grid;grid-template-columns:1fr 1fr;gap:6px}.media button{padding:7px}.files{margin-top:8px}.timeline{margin-top:12px}.timelineHead{justify-content:space-between}.trackWrap{overflow-x:auto;padding-bottom:6px}.trackInner{min-width:570px}.timelineRow{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:8px;margin-top:6px}.rail{position:relative;min-height:42px;background:#11101a;border-radius:6px;isolation:isolate}.rail.ruler{min-height:25px}.marker{position:absolute;font-size:11px;color:#b4afc4;pointer-events:none;white-space:nowrap;top:4px}.clip{position:absolute;top:2px;height:38px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 10px;text-align:left;border-radius:5px;touch-action:none;cursor:grab;min-width:5px}.cut{background:#413268;border-color:#745ca9}.cue{background:#493451;border-color:#8c5b93}.selected{outline:2px solid #e1caff;outline-offset:-2px;z-index:2}.handle{position:absolute;inset:0 0 0 auto;width:9px;cursor:ew-resize;background:#ffffff25}.needle{position:absolute;inset:0 auto 0 0;border-left:1px solid #f5c9ff;z-index:4;pointer-events:none}.fields{display:grid;gap:10px}.fields label{display:grid;gap:4px;font-size:14px}.fields input,.fields select{width:100%;min-width:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}#status{min-height:1.5em;color:#dac5ff;margin:10px 0 0}input[type=range]{accent-color:#b998ff}input[type=color]{height:42px;padding:4px}.danger{color:#ffb9c7}.projectName{font-size:13px;color:#b4afc4}@media(max-width:1050px){.grid{grid-template-columns:245px minmax(240px,1fr) 220px}}@media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.preview{grid-row:2;grid-column:1/-1;min-height:420px}}@media(max-width:510px){.grid{grid-template-columns:1fr}.preview{grid-column:auto}.stage canvas{max-height:310px}main{padding:9px}header{padding:12px}}
-details{margin-top:10px}summary{cursor:pointer;color:#dac5ff;font-size:14px;margin-bottom:7px}#aiDraft{margin:4px 0 0}.syncPanel{margin-top:12px}.syncGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.syncOffset input{width:86px}#tapStatus{padding:10px;margin:10px 0;background:#28213b;border-radius:8px}#tapMark{background:#e984ba;color:#241323;font-weight:800}@media(max-width:780px){.syncGrid{grid-template-columns:1fr}}</style>
+details{margin-top:10px}summary{cursor:pointer;color:#dac5ff;font-size:14px;margin-bottom:7px}#aiDraft{margin:4px 0 0}.syncPanel{margin-top:12px}.syncGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.syncOffset input{width:86px}#tapStatus{padding:10px;margin:10px 0;background:#28213b;border-radius:8px}#tapMark{background:#e984ba;color:#241323;font-weight:800}@media(max-width:780px){.syncGrid{grid-template-columns:1fr}}.setupSteps,.createChoices{display:grid;gap:10px}.setupStep{min-width:0}.setupStep label{display:block;font-weight:700;margin:0 0 5px}.setupStep button{text-align:left;font-weight:700;background:#282337}.setupStep small{overflow-wrap:anywhere;margin-bottom:0}.setupStep textarea{min-height:105px}.createChoices button{min-height:44px}.setup #aiOptions{font-size:14px}.setup #status:empty{display:none}.syncPanel[hidden]{display:none}.syncGrid{align-items:start}.setup #status{font-size:14px}.setup details button{padding:7px}</style>
 <header><div class="brand"><b>◈</b> 모먼트 <span class="projectName">영상 편집기</span></div><div class="actions"><button id="undo" class="ghost">되돌리기</button><button id="open">프로젝트 열기</button><button id="save">프로젝트 저장</button><button id="export" class="primary">영상 저장</button></div></header>
 <main><div class="grid">
-<section class="panel"><h2>문장으로 초안 만들기</h2><textarea id="prompt" aria-label="편집 요청" placeholder="예) 세로 영상으로, 초반은 천천히, 후반은 화려하게. 가사는 금색으로."></textarea>
-<div class="chips"><button data-prompt="세로로, 초반은 천천히 후반은 웅장하게. 가사는 금색으로.">웅장한 릴스</button><button data-prompt="가로로, 잔잔하게 페이드. 가사는 흰색으로.">잔잔한 가로 영상</button><button data-prompt="세로로, 빠르게 전환하고 마지막 사진은 5초. 가사는 분홍색으로.">빠른 컷 편집</button></div><button class="primary full" id="draft">✦ 초안 만들기</button>
-<small>방향·분위기·컷 속도·대표 자막 색·마지막 컷 길이를 문장으로 지정할 수 있어요.</small>
-<div class="rule"></div><h2>사진 · 음악 · 가사</h2><div class="media"><button id="photosButton">＋ 사진 추가</button><button id="audioButton">＋ 음악 추가</button></div><div class="files muted" id="files"></div><small>개사 전문을 한 번에 붙여넣으세요. 줄바꿈 없이도 적용할 수 있어요.</small>
-<textarea id="lyrics" aria-label="가사 입력" placeholder="개사 전문 붙여넣기"></textarea>
-<button id="applyLyrics" class="full">가사 적용</button>
-<button id="aiDraft" class="primary full">보컬 음원 자동 싱크</button>
-<small>노래하는 목소리가 들어 있는 음원을 사용하세요. 반주만 있다면 아래 탭 싱크에서 시작점을 직접 기록할 수 있어요.</small>
-<details id="aiOptions"><summary>Gemini 연결 설정</summary><label class="fields">Gemini API 키<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="본인 API 키 입력"></label><div class="chips"><button type="button" id="saveAiKey">키 저장</button><button type="button" id="deleteAiKey">저장된 키 삭제</button></div><small id="aiKeyStatus" role="status"></small><small>분석을 누르면 음원과 가사만 Google Gemini로 전송돼요. 키를 저장하면 같은 브라우저에서 이 주소를 다시 열 때 불러와요. 프로젝트 파일에는 키가 들어가지 않아요.</small></details>
-<small>자막을 클릭하거나 끌어서 등장 시간을 수정할 수 있어요.</small><div class="row"><button id="srtOpen">SRT 열기</button><button id="srtSave">SRT 저장</button></div></section>
+<section class="panel setup"><h2>새 영상 만들기</h2>
+<div class="setupSteps">
+<div class="setupStep"><button id="audioButton" class="full">음악 넣기</button><small id="audioLabel">MP3, M4A 등</small></div>
+<div class="setupStep"><label for="lyrics">가사 넣기</label><textarea id="lyrics" placeholder="가사 전체를 여기에 붙여넣기"></textarea></div>
+<div class="setupStep"><button id="photosButton" class="full">사진 넣기</button><small id="photoLabel">여러 장을 한 번에 선택할 수 있어요.</small><button id="draft" hidden class="full">사진을 음악 길이에 맞추기</button></div>
+</div>
+<div class="rule"></div>
+<div class="createChoices">
+<button id="aiDraft" class="primary full">목소리 있음 · 자동 자막</button>
+<button id="openTap" class="full">반주만 있음 · 눌러서 맞추기</button>
+</div>
+<p id="status" role="status"></p>
+<details id="aiOptions"><summary>자동 자막 연결 설정</summary><label class="fields">Gemini API 키<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Gemini 키 붙여넣기"></label><div class="chips"><button type="button" id="saveAiKey">키 저장</button><button type="button" id="deleteAiKey">저장된 키 삭제</button></div><small id="aiKeyStatus" role="status"></small><small>분석을 누르면 음원과 가사만 Google Gemini로 전송돼요. 키를 저장하면 같은 브라우저에서 이 주소를 다시 열 때 불러와요. 프로젝트 파일에는 키가 들어가지 않아요.</small></details>
+<details><summary>더보기</summary>
+<div class="fields">
+<button id="applyLyrics">가사만 먼저 넣기</button>
+<label for="prompt">영상 분위기</label><textarea id="prompt" placeholder="예) 가로 영상, 잔잔한 전환, 금색 자막"></textarea>
+<div class="chips"><button data-prompt="세로로, 초반은 천천히 후반은 웅장하게. 가사는 금색으로.">웅장한 릴스</button><button data-prompt="가로로, 잔잔하게 페이드. 가사는 흰색으로.">잔잔한 가로 영상</button></div>
+<div class="row"><button id="openTimecode">시간표 붙여넣기</button><button id="srtOpen">자막 파일 열기</button><button id="srtSave">자막 파일 저장</button></div>
+</div></details></section>
 <section class="panel preview"><div class="stage"><canvas width="540" height="960" id="canvas" aria-label="영상 미리보기"></canvas></div><div class="transport"><button id="play" aria-label="재생">▶</button><input id="seek" type="range" min="0" step=".01" aria-label="재생 위치"><span class="clock" id="clock"></span></div></section>
-<section class="panel"><div class="row timelineHead"><h2>편집</h2><select id="ratio" aria-label="영상 비율"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="rule"></div><div id="inspector" class="fields"></div></section>
-</div><section class="panel timeline"><div class="row timelineHead"><h2>타임라인</h2><div class="row"><button id="addCue">＋ 자막</button><label>확대 <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div><small>블록을 클릭해 수정하세요. 자막 본체를 끌면 위치가 바뀌고, 오른쪽 끝을 끌면 표시 길이가 바뀌어요.</small>
-<div class="trackWrap"><div class="trackInner" id="trackInner"><div class="timelineRow"><span>시간</span><div id="ruler" class="rail ruler"></div></div><div class="timelineRow"><span>사진</span><div id="cuts" class="rail"></div></div><div class="timelineRow"><span>가사</span><div id="cues" class="rail"></div></div></div></div><p id="status" role="status"></p></section><section class="panel syncPanel" aria-labelledby="syncHeading">
-<h2 id="syncHeading">가사 시간 맞추기</h2>
+<section class="panel"><div class="row timelineHead"><h2>선택한 항목</h2><select id="ratio" aria-label="영상 비율"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="rule"></div><div id="inspector" class="fields"></div></section>
+</div><section class="panel timeline"><div class="row timelineHead"><h2>타임라인</h2><div class="row"><button id="addCue">＋ 자막</button><label>확대 <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div><small>사진이나 가사를 클릭해 편집하세요. 가사 블록을 끌면 시작 시간이 바뀌어요.</small>
+<div class="trackWrap"><div class="trackInner" id="trackInner"><div class="timelineRow"><span>시간</span><div id="ruler" class="rail ruler"></div></div><div class="timelineRow"><span>사진</span><div id="cuts" class="rail"></div></div><div class="timelineRow"><span>가사</span><div id="cues" class="rail"></div></div></div></div></section><section id="syncPanel" hidden class="panel syncPanel" aria-labelledby="syncHeading">
+<div class="row timelineHead"><h2 id="syncHeading">반주에 가사 맞추기</h2><button id="closeTap">닫기</button></div>
 <div class="syncGrid">
-<div><h3>탭 싱크</h3>
-<small>음원을 들으면서 가사가 시작될 때마다 버튼이나 스페이스바를 한 번씩 눌러요. 새 가사는 한 줄씩 줄바꿈해서 붙여넣으세요.</small>
+<div>
+<small>가사 한 줄이 시작될 때마다 스페이스바를 눌러요. 붙여넣은 가사의 줄바꿈을 기준으로 순서대로 기록돼요.</small>
 <div class="row"><button id="tapStart" class="primary">처음부터 시작</button><button id="tapSelected">선택한 줄부터</button><button id="tapBack">한 줄 뒤로</button><button id="tapFinish">적용하고 종료</button></div>
 <p id="tapStatus" role="status"></p>
 <button id="tapMark" class="full">가사 시작 기록 · Space</button>
-<small>한 줄 뒤로를 누르면 재생이 멈춰요. 재생 버튼으로 이어서 기록하세요.</small>
+<small>한 줄을 다시 찍으려면 ‘한 줄 뒤로’를 누른 다음 재생하세요.</small>
 <label class="syncOffset">탭 지연 보정(초) <input id="tapOffset" type="number" min="-1" max="1" step=".01" value="0"></label>
 </div>
-<div><h3>시간표 붙여넣기</h3>
+<details><summary>시간표 붙여넣기</summary>
 <small>한 줄에 시작 시간과 가사를 붙여넣으세요. 시작·종료 시간이 모두 적힌 줄도 적용할 수 있어요.</small>
 <textarea id="timingPaste" aria-label="가사 시간표" placeholder="[00:02.50] 지금 이 순간&#10;[00:06.10] 내 모든 것"></textarea>
-<button id="applyTiming">시간표 적용</button></div>
+<button id="applyTiming">시간표 적용</button></details>
 </div></section></main>
 <input type="file" id="photosIn" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
 <input type="file" id="audioIn" accept="audio/*,.mp3" hidden><input type="file" id="projectIn" accept=".json,application/json" hidden><input type="file" id="srtIn" accept=".srt" hidden><input type="file" id="replaceIn" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
@@ -307,7 +317,10 @@ function update(){
   byId('ratio').value=project.ratio;
   const [w,h]=project.ratio==='16:9'?[960,540]:project.ratio==='1:1'?[720,720]:[540,960];
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  byId('files').textContent=project.photos.filter(p=>p.src).length+'장 · '+(project.audio?.name??'음악 없음');
+  byId('audioLabel').textContent=project.audio?.name??'MP3, M4A 등';
+  const photoCount=project.photos.filter(photo=>photo.src).length;
+  byId('photoLabel').textContent=photoCount?photoCount+'장 추가됨':'여러 장을 한 번에 선택할 수 있어요.';
+  byId('draft').hidden=!project.audio||!photoCount;
   time=clamp(time,0,duration());renderTimeline();renderInspector();
 }
 function setAudio(){
@@ -416,7 +429,7 @@ async function runAiDraft(){
   }finally{draftButton.disabled=false;}
 }
 
-function makeDraft(analyzedCues){
+function makeDraft(analyzedCues,photosOnly=false){
   const prompt=byId('prompt').value.trim();
   const slow=/잔잔|느리|천천히|감성/.test(prompt);
   const dramatic=/화려|웅장|후반.*빠르|클라이맥스/.test(prompt);
@@ -427,7 +440,7 @@ function makeDraft(analyzedCues){
   const color=colors.find(([pattern])=>pattern.test(prompt))?.[1];
   const lyricInput=byId('lyrics').value.trim();
   const keepSync=Boolean(lyricInput&&project.syncedLyrics===lyricInput);
-  const lines=(keepSync?'':lyricInput).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lines=(keepSync||photosOnly?'':lyricInput).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const count=project.photos.length;
   const total=project.audioDuration || Math.max(5,count*(fast?3:slow?6:5),lines.length*2.2);
   const timed=Boolean(project.audioDuration);
@@ -448,7 +461,7 @@ function makeDraft(analyzedCues){
     }else if(lines.length){
       const gap=(project.audioDuration||cutsEnd()||total)/lines.length;
       project.cues=lines.map((line,i)=>cueStyle(line,i*gap,gap*.94,{color}));
-    }else if(color){
+    }else if(color&&!photosOnly){
       project.cues.forEach(cue=>cue.color=color);
     }
     selection=project.cuts.length?{type:'cuts',index:0}:{type:'cues',index:0};
@@ -499,7 +512,7 @@ bindFile('photosIn',async files=>{
     }
     selection={type:'cuts',index:0};
   });
-  seekTo(0);notify(photos.length+'장을 추가했어요. 초안 만들기를 눌러 전체 길이에 맞춰 배치할 수 있어요.');
+  seekTo(0);notify(photos.length+'장을 넣었어요.');
 });
 bindFile('replaceIn',async ([file])=>{
   const index=selection.index;
@@ -511,7 +524,7 @@ bindFile('audioIn',async ([file])=>{
   const src=await readData(file);
   const length=await audioLength(src);
   edit(()=>{project.audio={name:file.name,src};project.audioDuration=length;delete project.syncedLyrics;});
-  setAudio();notify('음악을 추가했어요. 초안 만들기를 누르면 음악 길이에 맞춰 컷을 배치해요.');
+  setAudio();notify('음악을 넣었어요. 가사를 붙여넣고 음원에 맞는 버튼을 누르세요.');
 });
 const numberIn = (value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
 const validImage = src => typeof src==='string'&&/^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i.test(src);
@@ -575,7 +588,7 @@ for(const [buttonId,inputId] of [['photosButton','photosIn'],['audioButton','aud
   byId(buttonId).onclick=()=>byId(inputId).click();
 }
 document.querySelectorAll('[data-prompt]').forEach(el=>el.onclick=()=>{byId('prompt').value=el.dataset.prompt;byId('prompt').focus();});
-byId('draft').onclick=()=>makeDraft();
+byId('draft').onclick=()=>{makeDraft(undefined,true);notify('사진을 음악 길이에 맞춰 배치했어요.');};
 byId('aiDraft').onclick=runAiDraft;
 const aiKeyStorage = 'moment-studio.gemini-api-key.v1';
 const keyStatus = message => byId('aiKeyStatus').textContent=message;
@@ -696,6 +709,27 @@ async function exportVideo(){
 byId('export').onclick=exportVideo;
 byId('undo').disabled=true;
 let tapSession=null;
+byId('openTap').onclick=()=>{
+  if(!project.audio){notify('먼저 음악 넣기를 눌러 주세요.');return;}
+  if(!byId('lyrics').value.trim()&&(!project.cues.length||project.cues.every(cue=>demoLines.includes(cue.text)))){
+    notify('가사를 붙여넣어 주세요.');byId('lyrics').focus();return;
+  }
+  const panel=byId('syncPanel');
+  panel.hidden=false;
+  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+  byId('tapStart').focus({preventScroll:true});
+};
+byId('openTimecode').onclick=()=>{
+  byId('syncPanel').hidden=false;
+  const field=byId('timingPaste');
+  field.closest('details').open=true;
+  field.focus();
+};
+byId('closeTap').onclick=()=>{
+  if(tapSession){syncBadge('기록을 마치려면 적용하고 종료를 눌러 주세요.');return;}
+  byId('syncPanel').hidden=true;
+  byId('openTap').focus();
+};
 function lyricsLines(){
   return byId('lyrics').value.trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 }
@@ -873,6 +907,6 @@ document.addEventListener('keydown',event=>{
 syncControls();
 
 update();
-notify('샘플을 재생하거나 사진과 음악을 넣어 시작하세요.');
+notify('음악 넣기를 눌러 시작하세요.');
 </script>
 </html>
