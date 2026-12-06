@@ -9,8 +9,11 @@
 <section class="panel"><h2>문장으로 초안 만들기</h2><textarea id="prompt" aria-label="편집 요청" placeholder="예) 세로 영상으로, 초반은 천천히, 후반은 화려하게. 가사는 금색으로."></textarea>
 <div class="chips"><button data-prompt="세로로, 초반은 천천히 후반은 웅장하게. 가사는 금색으로.">웅장한 릴스</button><button data-prompt="가로로, 잔잔하게 페이드. 가사는 흰색으로.">잔잔한 가로 영상</button><button data-prompt="세로로, 빠르게 전환하고 마지막 사진은 5초. 가사는 분홍색으로.">빠른 컷 편집</button></div><button class="primary full" id="draft">✦ 초안 만들기</button>
 <small>방향·분위기·컷 속도·대표 자막 색·마지막 컷 길이를 문장으로 지정할 수 있어요.</small>
-<div class="rule"></div><h2>사진 · 음악 · 가사</h2><div class="media"><button id="photosButton">＋ 사진 추가</button><button id="audioButton">＋ 음악 추가</button></div><div class="files muted" id="files"></div><small>가사를 한 줄씩 붙여넣으세요. SRT는 시간이 함께 적용돼요.</small>
-<textarea id="lyrics" aria-label="가사 입력" placeholder="한 줄에 가사 한 문장"></textarea><div class="row"><button id="srtOpen">SRT 열기</button><button id="srtSave">SRT 저장</button></div></section>
+<div class="rule"></div><h2>사진 · 음악 · 가사</h2><div class="media"><button id="photosButton">＋ 사진 추가</button><button id="audioButton">＋ 음악 추가</button></div><div class="files muted" id="files"></div><small>개사 전문을 한 번에 붙여넣으세요. 줄바꿈 없이도 적용할 수 있어요.</small>
+<textarea id="lyrics" aria-label="가사 입력" placeholder="개사 전문 붙여넣기"></textarea>
+<div class="fields"><label>〈지금 이 순간〉 음원 버전<select id="syncVersion"><option value="auto">원본 파일 자동 확인</option><option value="short">1분 17초 타이밍</option><option value="long">1분 59초 타이밍</option></select></label>
+<button id="lyricsSync" class="primary full">가사 자동 싱크</button></div>
+<small>등록된 두 음원의 기존 자막 타이밍을 적용해요. 다른 곡은 SRT를 불러올 수 있어요.</small><div class="row"><button id="srtOpen">SRT 열기</button><button id="srtSave">SRT 저장</button></div></section>
 <section class="panel preview"><div class="stage"><canvas width="540" height="960" id="canvas" aria-label="영상 미리보기"></canvas></div><div class="transport"><button id="play" aria-label="재생">▶</button><input id="seek" type="range" min="0" step=".01" aria-label="재생 위치"><span class="clock" id="clock"></span></div></section>
 <section class="panel"><div class="row timelineHead"><h2>편집</h2><select id="ratio" aria-label="영상 비율"><option>9:16</option><option>16:9</option><option>1:1</option></select></div><div class="rule"></div><div id="inspector" class="fields"></div></section>
 </div><section class="panel timeline"><div class="row timelineHead"><h2>타임라인</h2><div class="row"><button id="addCue">＋ 자막</button><label>확대 <select id="zoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div></div><small>블록을 클릭해 수정하세요. 자막 본체를 끌면 위치가 바뀌고, 오른쪽 끝을 끌면 표시 길이가 바뀌어요.</small>
@@ -298,6 +301,112 @@ function setAudio(){
 function cueStyle(text,start,length,style={}){
   return {text,start:round(start),length:round(Math.max(.1,length)),color:style.color??'#fff5df',size:style.size??44,font:style.font??'serif',position:style.position??78};
 }
+const shortLyrics = '지금 이 순간|내 모든 것|내 육신마저 내 영혼마저 다 걸고|던지리라|바치리라|애타게 찾던|절실한 1등을 위해|지금 이 순간|1등의 길|밥도 못먹고 비 맞고 뛰어도|내 마음 속|깊이 간직한 꿈|간절한 기도 절실한 기도|1등을 허락하소서'.split('|');
+const openingLyrics = '지금 이 순간|마법처럼|날 묶어왔던 사슬을 벗어 던진다|지금 내겐|확신만 있을 뿐|남은 건 경합 1등 뿐|그 많았던 핍박과 고난을|떨치고 일어서|광산북구에 부딪혀 맞설 뿐'.split('|');
+const sharedSpans = [[.9,4.65],[5,8.12],[8.45,14],[14.62,17.42],[17.75,20.6],[21.8,25],[26.35,32.5],[38,41.24],[41.55,44.42],[44.85,50.8],[51.25,54.28],[54.65,57.5],[57.85,63.55],[64.05,74.15]];
+const openingSpans = [[3.05,6.66],[6.97,9.06],[9.43,14.12],[14.58,16.63],[17.02,19.9],[20.23,24],[25.05,29.9],[30.15,33.14],[33.5,40.3]];
+const syncPresets = {
+  short: {name:'1분 17초',duration:77.44,hash:'659ce12bd67c18f3db07dcac6f7fece49542bede02ba54fc8dfb874b76476d36',lyrics:shortLyrics,spans:sharedSpans},
+  long: {name:'1분 59초',duration:119.616,hash:'4079bb42f0e5fb64a5a9d7fb3e806613a07cb0946da03eef606288cb49b7adfb',lyrics:[...openingLyrics,...shortLyrics],spans:[...openingSpans,...sharedSpans.map(([start,end])=>[start+42.176,end+42.176])]}
+};
+const cleanLyrics = text => text.normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
+async function identifyAudio(src){
+  if(!globalThis.crypto?.subtle)return '';
+  const bytes = Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),char=>char.charCodeAt(0));
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),byte=>byte.toString(16).padStart(2,'0')).join('');
+  return Object.keys(syncPresets).find(key=>syncPresets[key].hash===hash)??'';
+}
+function splitLyrics(text,reference){
+  const lines=text.trim().split(/\r?\n/).map(line=>line.trim()).filter(line=>cleanLyrics(line));
+  const flat=lines.join(' ').normalize('NFC');
+  const count=reference.length;
+  if(cleanLyrics(flat)===cleanLyrics(reference.join(' '))){
+    const parts=[];
+    let offset=0;
+    for(const phrase of reference){
+      let remaining=cleanLyrics(phrase).length;
+      let end=offset;
+      while(remaining&&end<flat.length){
+        if(cleanLyrics(flat[end]))remaining--;
+        end++;
+      }
+      while(end<flat.length&&/[.,!?…]/.test(flat[end]))end++;
+      parts.push(flat.slice(offset,end).trim());
+      offset=end;
+    }
+    return parts;
+  }
+  if(lines.length===count)return lines;
+  const words=flat.split(/\s+/).filter(word=>cleanLyrics(word));
+  if(words.length<count||words.length>800)throw Error('가사가 너무 짧거나 길어요. 선택한 음원 버전의 개사 전문을 붙여넣어 주세요.');
+  const lengths=[0];
+  for(const word of words)lengths.push(lengths.at(-1)+cleanLyrics(word).length);
+  const totals=reference.map(line=>cleanLyrics(line).length);
+  const scale=lengths.at(-1)/totals.reduce((sum,n)=>sum+n,0);
+  let scores=new Array(words.length+1).fill(Infinity);
+  scores[0]=0;
+  const history=[];
+  for(let row=0;row<count;row++){
+    const next=new Array(words.length+1).fill(Infinity);
+    const parents=new Array(words.length+1).fill(-1);
+    const goal=totals[row]*scale;
+    for(let end=row+1;end<=words.length-count+row+1;end++){
+      for(let start=row;start<end;start++){
+        const cost=scores[start]+((lengths[end]-lengths[start]-goal)/Math.max(2,goal))**2;
+        if(cost<next[end]){next[end]=cost;parents[end]=start;}
+      }
+    }
+    scores=next;
+    history.push(parents);
+  }
+  let end=words.length;
+  const parts=[];
+  for(let row=count-1;row>=0;row--){
+    const start=history[row][end];
+    parts.unshift(words.slice(start,end).join(' '));end=start;
+  }
+  return parts;
+}
+async function prepareSync(){
+  if(!project.audio)throw Error('음악을 먼저 추가해 주세요.');
+  const text=byId('lyrics').value.trim();
+  if(!cleanLyrics(text))throw Error('개사 전문을 붙여넣어 주세요.');
+  const activeAudio=project.audio;
+  const selectedPreset=byId('syncVersion').value;
+  const detected=await identifyAudio(activeAudio.src).catch(()=>'');
+  if(project.audio?.src!==activeAudio.src||recording)return null;
+  const key=selectedPreset==='auto'?detected:selectedPreset;
+  if(!key)throw Error('등록된 원본 음원을 확인할 수 없어요. 같은 편집본이라면 아래에서 1분 17초 또는 1분 59초 버전을 선택해 주세요.');
+  const preset=syncPresets[key];
+  if((detected&&detected!==key)||Math.abs(project.audioDuration-preset.duration)>1)throw Error('선택한 버전과 음원 길이가 달라요. 다른 버전을 선택해 주세요.');
+  const parts=splitLyrics(text,preset.lyrics);
+  const style=project.cues[0]??{};
+  const cues=preset.spans.map(([start,end],index)=>{
+    const line=parts[index];
+    return cueStyle(line,start,end-start,{
+      color:/1등|던지리라|바치리라/.test(line)?'#ffd78c':style.color,
+      font:style.font,size:style.size,position:style.position
+    });
+  });
+  return {cues,preset,text};
+}
+async function applyLyricsSync(){
+  const control=byId('lyricsSync');
+  control.disabled=true;
+  try{
+    const result=await prepareSync();
+    if(!result)return;
+    edit(()=>{
+      project.cues=result.cues;
+      project.syncedLyrics=result.text;
+      selection={type:'cues',index:0};
+    });
+    selectItem('cues',0);
+    notify(result.preset.name+' 버전의 기존 타이밍에 가사 '+result.cues.length+'줄을 적용했어요.');
+  }catch(error){notify(error.message);}
+  finally{control.disabled=false;}
+}
+
 function makeDraft(){
   const prompt=byId('prompt').value.trim();
   const slow=/잔잔|느리|천천히|감성/.test(prompt);
@@ -307,7 +416,9 @@ function makeDraft(){
   const last=prompt.match(/마지막[^.\n]*?(\d+(?:\.\d+)?)\s*초/);
   const colors=[[/금색|골드/,'#ffd98e'],[/흰색|하얀/,'#ffffff'],[/분홍|핑크/,'#ffb8e6'],[/보라/,'#d1b4ff'],[/빨간|빨강/,'#ff6464']];
   const color=colors.find(([pattern])=>pattern.test(prompt))?.[1];
-  const lines=byId('lyrics').value.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const lyricInput=byId('lyrics').value.trim();
+  const keepSync=Boolean(lyricInput&&project.syncedLyrics===lyricInput);
+  const lines=(keepSync?'':lyricInput).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const count=project.photos.length;
   const total=project.audioDuration || Math.max(5,count*(fast?3:slow?6:5),lines.length*2.2);
   const timed=Boolean(project.audioDuration);
@@ -387,7 +498,7 @@ bindFile('replaceIn',async ([file])=>{
 bindFile('audioIn',async ([file])=>{
   const src=await readData(file);
   const length=await audioLength(src);
-  edit(()=>{project.audio={name:file.name,src};project.audioDuration=length;});
+  edit(()=>{project.audio={name:file.name,src};project.audioDuration=length;delete project.syncedLyrics;});
   setAudio();notify('음악을 추가했어요. 초안 만들기를 누르면 음악 길이에 맞춰 컷을 배치해요.');
 });
 const numberIn = (value,min,max)=>Number.isFinite(value)&&value>=min&&value<=max;
@@ -423,7 +534,7 @@ bindFile('srtIn',async ([file])=>{
     return end>start?[cueStyle(match[3],start,end-start)]:[];
   });
   if(!loaded.length)throw Error('시간과 가사가 들어 있는 SRT 파일을 선택해 주세요.');
-  edit(()=>{project.cues=loaded;byId('lyrics').value='';selection={type:'cues',index:0};});
+  edit(()=>{project.cues=loaded;delete project.syncedLyrics;byId('lyrics').value='';selection={type:'cues',index:0};});
   selectItem('cues',0);notify('가사 '+loaded.length+'줄을 불러왔어요.');
 });
 function srtTime(seconds){
@@ -453,6 +564,7 @@ for(const [buttonId,inputId] of [['photosButton','photosIn'],['audioButton','aud
 }
 document.querySelectorAll('[data-prompt]').forEach(el=>el.onclick=()=>{byId('prompt').value=el.dataset.prompt;byId('prompt').focus();});
 byId('draft').onclick=makeDraft;
+byId('lyricsSync').onclick=applyLyricsSync;
 byId('addCue').onclick=()=>{
   const start=time;
   edit(()=>{project.cues.push(cueStyle('새 자막',start,2));selection={type:'cues',index:project.cues.length-1};});
